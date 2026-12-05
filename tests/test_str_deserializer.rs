@@ -46,11 +46,9 @@ mod borrowed_str_fails {
         regex: RegexConf,
     }
 
-    // this was reported against serde-saphyr. This test shows that while serde-saphyr
-    // cannot do, serde-yaml (and serde-yaml-bw) cannot do either.
+    // The doubled single quotes must be decoded, so the regex cannot borrow the input.
     #[test]
-    #[ignore]
-    fn test_str_deserializer_fails_for_borrowed() -> Result<()> {
+    fn test_str_deserializer_fails_for_borrowed() {
         let yaml = r#"
 global:
   # The default regex to find .exe download links.
@@ -59,8 +57,11 @@ global:
     get: 0
 "#;
 
-        let _res: Root = serde_yaml_bw::from_str(yaml)?;
-        Ok(())
+        let err = serde_yaml_bw::from_str::<Root>(yaml).unwrap_err();
+        assert!(
+            err.to_string().contains("expected a borrowed string"),
+            "{err}"
+        );
     }
 }
 

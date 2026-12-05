@@ -28,3 +28,26 @@ fn yaml_x38w_aliases_in_flow_objects_with_complex_keys() -> anyhow::Result<()> {
     assert_eq!(got, vec!["c", "b", "d"]);
     Ok(())
 }
+
+#[test]
+fn yaml_x38w_aliases_with_distinct_complex_keys() {
+    #[derive(Debug, serde::Deserialize, PartialEq)]
+    #[serde(untagged)]
+    enum Entry {
+        Scalar(String),
+        Sequence(Vec<String>),
+    }
+
+    let yaml = "{ &a [a, &b b]: *b, [c, *b, d]: *a }";
+    let entries: BTreeMap<Vec<String>, Entry> = serde_yaml_bw::from_str(yaml).unwrap();
+    assert_eq!(
+        entries,
+        BTreeMap::from([
+            (vec!["a".into(), "b".into()], Entry::Scalar("b".into())),
+            (
+                vec!["c".into(), "b".into(), "d".into()],
+                Entry::Sequence(vec!["a".into(), "b".into()])
+            ),
+        ])
+    );
+}
