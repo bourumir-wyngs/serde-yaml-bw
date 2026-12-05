@@ -1,6 +1,6 @@
 use serde::Deserialize;
-use std::time::Instant;
 use serde_yaml_bw::Error;
+use std::time::Instant;
 
 #[derive(Debug, Deserialize)]
 struct Document {

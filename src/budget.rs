@@ -1,7 +1,7 @@
 //! Streaming YAML budget checker using granit-parser (YAML 1.2).
 //!
 //! This inspects the parser's event stream and enforces simple budgets to
-//! avoid pathological inputs 
+//! avoid pathological inputs
 
 use std::collections::HashSet;
 
@@ -88,12 +88,12 @@ pub struct Budget {
 impl Default for Budget {
     fn default() -> Self {
         Self {
-            max_events: 1_000_000,              // plenty for normal configs
-            max_aliases: 50_000,                // liberal absolute cap
-            max_anchors: 50_000,    
-            max_depth: 2_000,                   // protects stack/CPU
-            max_documents: 1_024,               // doc separator storms
-            max_nodes: 250_000,                 // sequences + maps + scalars
+            max_events: 1_000_000, // plenty for normal configs
+            max_aliases: 50_000,   // liberal absolute cap
+            max_anchors: 50_000,
+            max_depth: 2_000,                         // protects stack/CPU
+            max_documents: 1_024,                     // doc separator storms
+            max_nodes: 250_000,                       // sequences + maps + scalars
             max_total_scalar_bytes: 64 * 1024 * 1024, // 64 MiB of scalar text
             enforce_alias_anchor_ratio: true,
             alias_anchor_min_aliases: 100,
@@ -276,7 +276,8 @@ where
             && self.scope.aliases >= self.budget.alias_anchor_min_aliases
         {
             let anchors = self.scope.anchors.len();
-            if anchors == 0 || self.scope.aliases > self.budget.alias_anchor_ratio_multiplier * anchors
+            if anchors == 0
+                || self.scope.aliases > self.budget.alias_anchor_ratio_multiplier * anchors
             {
                 return Err(self.breach(BudgetBreach::AliasAnchorRatio {
                     aliases: self.scope.aliases,
@@ -546,7 +547,7 @@ e: *A
         b.max_aliases = 3; // set a tiny limit for the test
 
         let rep = check_yaml_budget(y, &b).unwrap();
-        assert!(matches!(rep.breached, Some(BudgetBreach::Aliases{ .. })));
+        assert!(matches!(rep.breached, Some(BudgetBreach::Aliases { .. })));
     }
 
     #[test]
@@ -565,7 +566,7 @@ e: *A
         b.max_depth = 150;
 
         let rep = check_yaml_budget(&y, &b).unwrap();
-        assert!(matches!(rep.breached, Some(BudgetBreach::Depth{ .. })));
+        assert!(matches!(rep.breached, Some(BudgetBreach::Depth { .. })));
     }
 
     #[test]
@@ -575,7 +576,10 @@ e: *A
         let mut b = Budget::default();
         b.max_anchors = 2;
         let rep = check_yaml_budget(y, &b).unwrap();
-        assert!(matches!(rep.breached, Some(BudgetBreach::Anchors { anchors: 3 })));
+        assert!(matches!(
+            rep.breached,
+            Some(BudgetBreach::Anchors { anchors: 3 })
+        ));
     }
 
     #[test]
@@ -601,7 +605,10 @@ e: *A
         budget.max_nodes = 8;
 
         let report = check_yaml_budget(yaml, &budget).unwrap();
-        assert!(matches!(report.breached, Some(BudgetBreach::Nodes { nodes: 9 })));
+        assert!(matches!(
+            report.breached,
+            Some(BudgetBreach::Nodes { nodes: 9 })
+        ));
         assert_eq!(report.documents, 2);
         assert_eq!(report.nodes, 9);
     }

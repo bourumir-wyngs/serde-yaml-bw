@@ -1,5 +1,5 @@
 use serde::Serialize;
-use serde_yaml_bw::{to_string, FlowSeq};
+use serde_yaml_bw::{FlowSeq, to_string};
 
 #[derive(Serialize)]
 struct Data {

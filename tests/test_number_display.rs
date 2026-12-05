@@ -1,5 +1,5 @@
-use serde_yaml_bw::{Number, unexpected};
 use serde::de::Unexpected;
+use serde_yaml_bw::{Number, unexpected};
 
 #[test]
 fn test_nan_display() {

@@ -106,7 +106,12 @@ fn test_from_str_with_leading_directive_no_extra_merge_path_needed() {
 
     let yaml = "%YAML 1.2\n---\nname: demo\n";
     let parsed: Data = serde_yaml_bw::from_str(yaml).unwrap();
-    assert_eq!(parsed, Data { name: "demo".to_owned() });
+    assert_eq!(
+        parsed,
+        Data {
+            name: "demo".to_owned()
+        }
+    );
 }
 
 #[test]

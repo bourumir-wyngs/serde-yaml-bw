@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use serde_yaml_bw::{to_string, from_str};
+use serde_yaml_bw::{from_str, to_string};
 use std::borrow::Cow;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -9,7 +9,7 @@ struct BuiltInTypes {
     // Rc and Arc require "rc" feature that is in dev dependencies of this library.
     rc: Rc<String>,
     arc: Arc<Vec<u8>>,
-    
+
     boxed: Box<i32>,
     opt_some: Option<String>,
     opt_none: Option<String>,

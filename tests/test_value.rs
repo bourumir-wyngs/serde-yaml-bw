@@ -5,8 +5,8 @@
 )]
 
 use indoc::indoc;
-use serde::de::IntoDeserializer;
 use serde::Deserialize;
+use serde::de::IntoDeserializer;
 use serde_yaml_bw::{Number, Value};
 
 #[test]
@@ -94,4 +94,3 @@ fn test_debug() {
 
     assert_eq!(debug, expected);
 }
-

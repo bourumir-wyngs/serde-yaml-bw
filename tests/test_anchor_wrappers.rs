@@ -3,8 +3,8 @@ use std::rc::Rc;
 use std::sync::{Arc, Weak as ArcWeak};
 
 use serde_yaml_bw::{
-    to_string, to_string_multi, ArcAnchor, ArcWeakAnchor, RcAnchor, RcWeakAnchor, SerializerBuilder,
-    SerializerOptions,
+    ArcAnchor, ArcWeakAnchor, RcAnchor, RcWeakAnchor, SerializerBuilder, SerializerOptions,
+    to_string, to_string_multi,
 };
 
 #[test]

@@ -1,6 +1,6 @@
-use std::fmt::Debug;
 use serde::Deserialize;
 use serde_yaml_bw::{Deserializer, DeserializerOptions};
+use std::fmt::Debug;
 
 // Common test utilities shared across integration tests.
 // All helpers in this module disable pathology detection by default, so tests

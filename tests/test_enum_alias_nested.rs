@@ -1,6 +1,6 @@
 use indoc::indoc;
 use serde::Deserialize;
-use serde_yaml_bw::{Deserializer};
+use serde_yaml_bw::Deserializer;
 use std::fmt::Debug;
 
 fn test_de<T>(yaml: &str, expected: &T)
@@ -10,7 +10,6 @@ where
     let deserialized: T = T::deserialize(Deserializer::from_str(yaml)).unwrap();
     assert_eq!(*expected, deserialized);
 }
-
 
 #[derive(Deserialize, PartialEq, Debug)]
 enum Inner {
@@ -35,8 +34,12 @@ fn test_alias_in_struct_variant() {
         "
     };
     let expected = Wrapper {
-        first: Inner::A { val: "shared".to_owned() },
-        second: Inner::A { val: "shared".to_owned() },
+        first: Inner::A {
+            val: "shared".to_owned(),
+        },
+        second: Inner::A {
+            val: "shared".to_owned(),
+        },
     };
     test_de(yaml, &expected);
 }
@@ -62,7 +65,10 @@ fn test_alias_in_tuple_variant() {
         num: *first
         "
     };
-    let expected = TupleEnumWrapper { item: TupleEnum::Variant(1, 2), num: 1 };
+    let expected = TupleEnumWrapper {
+        item: TupleEnum::Variant(1, 2),
+        num: 1,
+    };
     test_de(yaml, &expected);
 }
 
@@ -98,5 +104,3 @@ struct StructWithOuter {
     outer: Outer,
     alias: u8,
 }
-
-

@@ -4,14 +4,14 @@ use crate::libyaml::cstr::{self, CStr};
 use crate::libyaml::error::{Error as LibyamlError, Mark};
 use crate::libyaml::tag::Tag;
 use crate::libyaml::util::Owned;
+use libyaml_rs as sys;
 use std::borrow::Cow;
 use std::fmt::{self, Debug};
 use std::io::{self, Read};
 use std::mem::MaybeUninit;
 use std::panic::{self, AssertUnwindSafe};
-use std::ptr::{addr_of_mut, NonNull};
+use std::ptr::{NonNull, addr_of_mut};
 use std::slice;
-use libyaml_rs as sys;
 
 pub(crate) const MAX_ANCHOR_LEN: usize = 65_536; // Keep in sync with tests/test_error.rs
 
@@ -33,7 +33,9 @@ pub(crate) enum Event<'input> {
     StreamStart,
     StreamEnd,
     DocumentStart,
-    DocumentEnd { implicit: bool },
+    DocumentEnd {
+        implicit: bool,
+    },
     Alias(Anchor),
     Scalar(Scalar<'input>),
     SequenceStart(SequenceStart),

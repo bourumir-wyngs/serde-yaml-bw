@@ -56,7 +56,9 @@ fn test_quoted_scalar_with_int_tag_deserializes_as_integer() {
 #[test]
 fn test_plain_scalar_with_string_tag_does_not_deserialize_as_integer() {
     let yaml = "!!str 123\n";
-    let err = serde_yaml_bw::from_str::<i64>(yaml).unwrap_err().to_string();
+    let err = serde_yaml_bw::from_str::<i64>(yaml)
+        .unwrap_err()
+        .to_string();
     assert!(err.contains("invalid type"), "unexpected error: {err}");
 }
 

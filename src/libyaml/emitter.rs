@@ -1,11 +1,11 @@
 use crate::libyaml;
 use crate::libyaml::util::Owned;
-use std::ffi::{c_void, CString};
+use libyaml_rs as sys;
+use std::ffi::{CString, c_void};
 use std::io;
 use std::mem::MaybeUninit;
 use std::ptr::{self, addr_of_mut};
 use std::slice;
-use libyaml_rs as sys;
 
 #[derive(Debug)]
 pub(crate) enum Error {

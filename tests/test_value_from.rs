@@ -1,5 +1,5 @@
-use std::borrow::Cow;
 use serde_yaml_bw::{Number, Sequence, Value};
+use std::borrow::Cow;
 
 #[test]
 fn test_value_from_iter_integers() {

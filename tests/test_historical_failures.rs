@@ -1,6 +1,6 @@
+use serde::Deserialize;
 use serde_yaml_bw;
 use std::collections::HashMap;
-use serde::Deserialize;
 
 #[test]
 fn test_recursive_yaml_references_fail() {
@@ -77,7 +77,10 @@ fn test_unexpected_type_fail() {
 
     let yaml = "config: John";
     let res: Result<HashMap<String, Config>, _> = serde_yaml_bw::from_str(yaml);
-    assert!(res.is_err(), "Unexpected scalar instead of struct should fail");
+    assert!(
+        res.is_err(),
+        "Unexpected scalar instead of struct should fail"
+    );
 }
 
 #[test]
@@ -92,4 +95,3 @@ fn test_invalid_base64_fail() {
     let res: Result<Data, _> = serde_yaml_bw::from_str(yaml);
     assert!(res.is_err(), "Invalid base64 should fail");
 }
-

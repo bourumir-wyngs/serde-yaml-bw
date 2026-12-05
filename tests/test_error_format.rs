@@ -1,4 +1,4 @@
-use serde_yaml_bw::{from_str, Value};
+use serde_yaml_bw::{Value, from_str};
 
 #[test]
 fn test_error_includes_location_in_formats() {
@@ -12,8 +12,14 @@ fn test_error_includes_location_in_formats() {
     let display = format!("{}", err);
     let debug = format!("{:?}", err);
     let pos_display = format!("line {} column {}", loc.line(), loc.column());
-    assert!(display.contains(&pos_display), "Display output missing location: {display}");
+    assert!(
+        display.contains(&pos_display),
+        "Display output missing location: {display}"
+    );
 
     let pos_debug = format!("line: {}, column: {}", loc.line(), loc.column());
-    assert!(debug.contains(&pos_debug), "Debug output missing location: {debug}");
+    assert!(
+        debug.contains(&pos_debug),
+        "Debug output missing location: {debug}"
+    );
 }

@@ -1,21 +1,21 @@
 #![allow(clippy::zero_sized_map_values)]
 
 use indoc::indoc;
-use serde::de::{SeqAccess, Visitor};
 use serde::Deserialize;
+use serde::de::{SeqAccess, Visitor};
 use std::io::Cursor;
 
 use serde_yaml_bw::budget::Budget;
 use serde_yaml_bw::{Deserializer, DeserializerOptions, Value};
 #[path = "utils/mod.rs"]
 mod utils;
-use utils::test_error;
-use utils::deserializer_no_pathology;
 use std::collections::BTreeMap;
 use std::collections::HashMap;
 use std::fmt;
 use std::fmt::Debug;
 use std::io::{self, Read};
+use utils::deserializer_no_pathology;
+use utils::test_error;
 
 #[test]
 fn test_scan_error() {
@@ -521,7 +521,8 @@ fn test_duplicate_keys_cases() {
         thing: true
         thing: false
     "};
-    let expected = "duplicate entry with key \"thing\" (first defined at line 2 column 1) at line 3 column 1";
+    let expected =
+        "duplicate entry with key \"thing\" (first defined at line 2 column 1) at line 3 column 1";
     test_error::<Value>(yaml, expected);
 
     let yaml = indoc! {"
@@ -537,7 +538,8 @@ fn test_duplicate_keys_cases() {
         99: true
         99: false
     "};
-    let expected = "duplicate entry with key 99 (first defined at line 2 column 1) at line 3 column 1";
+    let expected =
+        "duplicate entry with key 99 (first defined at line 2 column 1) at line 3 column 1";
     test_error::<Value>(yaml, expected);
 
     let yaml = indoc! {"
@@ -557,7 +559,8 @@ fn test_duplicate_keys_hashmap() {
         a: 1
         a: 2
     "};
-    let expected = "duplicate entry with key \"a\" (first defined at line 2 column 1) at line 3 column 1";
+    let expected =
+        "duplicate entry with key \"a\" (first defined at line 2 column 1) at line 3 column 1";
     test_error::<HashMap<String, i32>>(yaml, expected);
 }
 
@@ -573,7 +576,8 @@ fn test_duplicate_keys_struct() {
         a: 1
         a: 2
     "};
-    let expected = "duplicate entry with key \"a\" (first defined at line 2 column 1) at line 3 column 1";
+    let expected =
+        "duplicate entry with key \"a\" (first defined at line 2 column 1) at line 3 column 1";
     test_error::<S>(yaml, expected);
 }
 
@@ -806,5 +810,9 @@ fn test_reader_error_before_first_buffered_event_is_not_eof() {
     let result: Result<bool, _> = bool::deserialize(Deserializer::from_reader(FailingReader));
 
     let err = result.expect_err("reader failure should surface as an error");
-    assert!(err.to_string().contains("boom"), "expected boom, got: {}", err);
+    assert!(
+        err.to_string().contains("boom"),
+        "expected boom, got: {}",
+        err
+    );
 }

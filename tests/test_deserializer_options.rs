@@ -18,7 +18,7 @@ fn custom_recursion_limit_exceeded() {
 }
 
 #[test]
-fn custom_recursion_limit_disabled() -> anyhow::Result<()>{
+fn custom_recursion_limit_disabled() -> anyhow::Result<()> {
     let depth = 3;
     let yaml = "[".repeat(depth) + &"]".repeat(depth);
     let mut opts = utils::opts_no_pathology();

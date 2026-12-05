@@ -1,8 +1,8 @@
 use crate::libyaml::cstr::{self, CStr};
+use libyaml_rs as sys;
 use std::fmt::{self, Debug, Display, Write as _};
 use std::ptr::NonNull;
 use std::str;
-use libyaml_rs as sys;
 
 pub(crate) struct Error {
     kind: sys::yaml_error_type_t,
@@ -196,8 +196,8 @@ impl Debug for Mark {
 
 #[cfg(test)]
 mod tests {
+    use crate::libyaml::emitter::{Emitter, Error as EmitterError, Event};
     use crate::libyaml::parser::Parser;
-    use crate::libyaml::emitter::{Emitter, Event, Error as EmitterError};
     use std::borrow::Cow;
 
     #[test]
