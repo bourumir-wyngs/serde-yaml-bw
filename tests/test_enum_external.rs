@@ -2,7 +2,6 @@
 
 use indoc::indoc;
 use serde::{Deserialize, Serialize};
-use serde_yaml_bw;
 use serde_yaml_bw::from_str;
 use std::fmt::Debug;
 

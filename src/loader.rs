@@ -265,11 +265,12 @@ mod tests {
         let document = loader.next_document().unwrap();
         let mut found = false;
         for (event, _) in &document.events {
-            if let Event::Scalar(scalar) = event {
-                if let Some(name) = &scalar.anchor {
-                    assert_eq!(name, "id");
-                    found = true;
-                }
+            if let Event::Scalar(ScalarEvent {
+                anchor: Some(name), ..
+            }) = event
+            {
+                assert_eq!(name, "id");
+                found = true;
             }
         }
         assert!(found, "anchored scalar not found");
@@ -286,11 +287,12 @@ mod tests {
         let document = loader.next_document().unwrap();
         let mut found = false;
         for (event, _) in &document.events {
-            if let Event::SequenceStart(sequence) = event {
-                if let Some(name) = &sequence.anchor {
-                    assert_eq!(name, "id");
-                    found = true;
-                }
+            if let Event::SequenceStart(SequenceStartEvent {
+                anchor: Some(name), ..
+            }) = event
+            {
+                assert_eq!(name, "id");
+                found = true;
             }
         }
         assert!(found, "anchored sequence not found");
@@ -307,11 +309,12 @@ mod tests {
         let document = loader.next_document().unwrap();
         let mut found = false;
         for (event, _) in &document.events {
-            if let Event::MappingStart(mapping) = event {
-                if let Some(name) = &mapping.anchor {
-                    assert_eq!(name, "id");
-                    found = true;
-                }
+            if let Event::MappingStart(MappingStartEvent {
+                anchor: Some(name), ..
+            }) = event
+            {
+                assert_eq!(name, "id");
+                found = true;
             }
         }
         assert!(found, "anchored mapping not found");
@@ -319,8 +322,10 @@ mod tests {
 
     #[test]
     fn budgeted_slice_rejects_non_utf8_input() {
-        let mut opts = crate::de::DeserializerOptions::default();
-        opts.budget = Some(crate::budget::Budget::default());
+        let opts = crate::de::DeserializerOptions {
+            budget: Some(crate::budget::Budget::default()),
+            ..Default::default()
+        };
 
         let err = match Loader::new(Progress::Slice(&[0xFF]), &opts) {
             Ok(_) => panic!("expected pre-scan error for non-UTF-8 input"),
@@ -360,10 +365,13 @@ mod tests {
             next_chunk: 0,
         };
 
-        let mut opts = crate::de::DeserializerOptions::default();
-        let mut budget = crate::budget::Budget::default();
-        budget.max_nodes = 3;
-        opts.budget = Some(budget);
+        let opts = crate::de::DeserializerOptions {
+            budget: Some(crate::budget::Budget {
+                max_nodes: 3,
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
 
         let mut loader = Loader::new(Progress::Read(Box::new(reader)), &opts).unwrap();
 

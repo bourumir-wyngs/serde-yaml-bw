@@ -293,10 +293,11 @@ impl ErrorImpl {
             ),
             ErrorImpl::RecursionLimitExceeded(_mark) => f.write_str("recursion limit exceeded"),
             ErrorImpl::RepetitionLimitExceeded => f.write_str("repetition limit exceeded"),
-            ErrorImpl::UnknownAnchor(_mark, alias) => f.write_str(&format!(
+            ErrorImpl::UnknownAnchor(_mark, alias) => write!(
+                f,
                 "reference to non existing anchor [{}]",
-                &crate::error::sanitize_anchor(alias)
-            )),
+                sanitize_anchor(alias)
+            ),
             ErrorImpl::ScalarInMerge => {
                 f.write_str("expected a mapping or list of mappings for merging, but found scalar")
             }
@@ -333,10 +334,10 @@ impl ErrorImpl {
             ErrorImpl::Shared(err) => err.display(f),
             _ => {
                 self.message_no_mark(f)?;
-                if let Some(mark) = self.mark() {
-                    if mark.line() != 0 || mark.column() != 0 {
-                        write!(f, " at {}", mark)?;
-                    }
+                if let Some(mark) = self.mark()
+                    && (mark.line() != 0 || mark.column() != 0)
+                {
+                    write!(f, " at {}", mark)?;
                 }
                 Ok(())
             }

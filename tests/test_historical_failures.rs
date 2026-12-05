@@ -1,5 +1,4 @@
 use serde::Deserialize;
-use serde_yaml_bw;
 use std::collections::HashMap;
 
 #[test]
@@ -37,7 +36,7 @@ fn test_custom_yaml_tags() {
             assert_eq!(tagged.tag, "!CustomTag");
             match tagged.value {
                 serde_yaml_bw::Value::Mapping(map) => {
-                    assert!(map.contains_key(&serde_yaml_bw::Value::String("key".into(), None)));
+                    assert!(map.contains_key("key"));
                 }
                 other => panic!("Expected mapping inside tag, got: {other:?}"),
             }
