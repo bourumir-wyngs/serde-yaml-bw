@@ -5,7 +5,7 @@ use std::io;
 use std::mem::MaybeUninit;
 use std::ptr::{self, addr_of_mut};
 use std::slice;
-use unsafe_libyaml_norway as sys;
+use libyaml_rs as sys;
 
 #[derive(Debug)]
 pub(crate) enum Error {

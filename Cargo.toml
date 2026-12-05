@@ -1,6 +1,6 @@
 [package]
 name = "serde_yaml_bw"
-version = "2.5.10"
+version = "2.5.11"
 # authors = ["David Tolnay <dtolnay@gmail.com>"] # Provided versions up to 0.9.34.
 authors = ["Bourumir Wyngs <bourumir.wyngs@gmail.com>"]
 categories = ["encoding", "parser-implementations"]
@@ -17,9 +17,9 @@ indexmap = "2" # Known working: <3.0
 itoa = "1.0"
 zmij = "1.0"
 serde = { version = "1.0", features = ["derive"] }
-unsafe-libyaml-norway = "0.2"
+libyaml-rs = "0.3"
 base64 = ">=0.21, <0.24"
-saphyr-parser = { package = "granit-parser", version = "2", default-features = false, features = ["error_messages"] }
+saphyr-parser = { package = "granit-parser", version = "3", default-features = false, features = ["error_messages"] }
 num-traits = "0.2" # Known working: < 0.2.20
 
 [dev-dependencies]

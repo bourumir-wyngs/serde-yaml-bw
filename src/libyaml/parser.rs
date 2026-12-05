@@ -11,7 +11,7 @@ use std::mem::MaybeUninit;
 use std::panic::{self, AssertUnwindSafe};
 use std::ptr::{addr_of_mut, NonNull};
 use std::slice;
-use unsafe_libyaml_norway as sys;
+use libyaml_rs as sys;
 
 pub(crate) const MAX_ANCHOR_LEN: usize = 65_536; // Keep in sync with tests/test_error.rs
 

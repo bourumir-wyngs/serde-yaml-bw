@@ -1,9 +1,8 @@
-//! Streaming YAML budget checker using saphyr-parser (YAML 1.2).
+//! Streaming YAML budget checker using granit-parser (YAML 1.2).
 //!
 //! This inspects the parser's event stream and enforces simple budgets to
 //! avoid pathological inputs 
 
-use std::borrow::Cow;
 use std::collections::HashSet;
 
 use saphyr_parser::{Event, Parser, ScanError};
@@ -456,26 +455,25 @@ pub fn check_yaml_budget(input: &str, budget: &Budget) -> Result<BudgetReport, S
         };
 
         let budget_event = match ev {
-            Event::StreamStart => BudgetEvent::StreamStart,
-            Event::StreamEnd => BudgetEvent::StreamEnd,
-            Event::DocumentStart(_explicit, _version) => BudgetEvent::DocumentStart,
-            Event::DocumentEnd => BudgetEvent::DocumentEnd,
-            Event::Alias(anchor_id) => BudgetEvent::Alias(anchor_id),
-            Event::Scalar(value, _style, anchor_id, _tag_opt) => BudgetEvent::Scalar {
+            Event::StreamStart { .. } => BudgetEvent::StreamStart,
+            Event::StreamEnd { .. } => BudgetEvent::StreamEnd,
+            Event::DocumentStart { .. } => BudgetEvent::DocumentStart,
+            Event::DocumentEnd { .. } => BudgetEvent::DocumentEnd,
+            Event::Alias { anchor_id, .. } => BudgetEvent::Alias(anchor_id),
+            Event::Scalar {
+                value, anchor_id, ..
+            } => BudgetEvent::Scalar {
                 anchor: (anchor_id != 0).then_some(anchor_id),
-                scalar_bytes: match value {
-                    Cow::Borrowed(s) => s.len(),
-                    Cow::Owned(s) => s.len(),
-                },
+                scalar_bytes: value.len(),
             },
-            Event::SequenceStart(_style, anchor_id, _tag_opt) => BudgetEvent::SequenceStart {
-                anchor: (anchor_id != 0).then_some(anchor_id),
-            },
-            Event::SequenceEnd => BudgetEvent::SequenceEnd,
-            Event::MappingStart(_style, anchor_id, _tag_opt) => BudgetEvent::MappingStart {
+            Event::SequenceStart { anchor_id, .. } => BudgetEvent::SequenceStart {
                 anchor: (anchor_id != 0).then_some(anchor_id),
             },
-            Event::MappingEnd => BudgetEvent::MappingEnd,
+            Event::SequenceEnd { .. } => BudgetEvent::SequenceEnd,
+            Event::MappingStart { anchor_id, .. } => BudgetEvent::MappingStart {
+                anchor: (anchor_id != 0).then_some(anchor_id),
+            },
+            Event::MappingEnd { .. } => BudgetEvent::MappingEnd,
             _ => BudgetEvent::Nothing,
         };
 
