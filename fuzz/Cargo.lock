@@ -69,9 +69,9 @@ dependencies = [
 
 [[package]]
 name = "granit-parser"
-version = "3.0.0"
+version = "3.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a2c6220f1869f16edb9bc5debd6e660117ca8b283a7f944f9d13c25b9b33eebe"
+checksum = "a5881e6505660c4aed7f51996c1de13aa09c1e9a61a09ab30132ed870bb26368"
 dependencies = [
  "arraydeque",
  "smallvec",
