@@ -1,5 +1,5 @@
-use crate::de::{Event, MappingStartEvent, Progress, ScalarEvent, SequenceStartEvent};
 use crate::budget::{BudgetEvent, BudgetTracker, check_yaml_budget};
+use crate::de::{Event, MappingStartEvent, Progress, ScalarEvent, SequenceStartEvent};
 use crate::error::{self, ErrorImpl, Result, ScanError as PreScanError};
 use crate::libyaml::error::Mark;
 use crate::libyaml::parser::{Anchor, Event as YamlEvent, Parser};
@@ -130,9 +130,11 @@ impl<'input> Loader<'input> {
                                 anchor: scalar.anchor.clone(),
                                 scalar_bytes: scalar.value.len(),
                             },
-                            YamlEvent::SequenceStart(sequence_start) => BudgetEvent::SequenceStart {
-                                anchor: sequence_start.anchor.clone(),
-                            },
+                            YamlEvent::SequenceStart(sequence_start) => {
+                                BudgetEvent::SequenceStart {
+                                    anchor: sequence_start.anchor.clone(),
+                                }
+                            }
                             YamlEvent::SequenceEnd => BudgetEvent::SequenceEnd,
                             YamlEvent::MappingStart(mapping_start) => BudgetEvent::MappingStart {
                                 anchor: mapping_start.anchor.clone(),
@@ -143,7 +145,8 @@ impl<'input> Loader<'input> {
 
                         if let Err(breach) = budget.observe(budget_event) {
                             self.parser = None;
-                            document.error = Some(error::new(ErrorImpl::BudgetExceeded(breach)).shared());
+                            document.error =
+                                Some(error::new(ErrorImpl::BudgetExceeded(breach)).shared());
                             if document.events.is_empty() {
                                 document.events.push((Event::Void, mark));
                             }

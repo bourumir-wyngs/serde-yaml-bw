@@ -1030,7 +1030,10 @@ mod tests {
     #[test]
     fn mapping_hash_is_order_insensitive() {
         let mut a = Mapping::new();
-        a.insert(Value::String("k1".to_owned(), None), Value::Bool(true, None));
+        a.insert(
+            Value::String("k1".to_owned(), None),
+            Value::Bool(true, None),
+        );
         a.insert(
             Value::String("k2".to_owned(), None),
             Value::String("v2".to_owned(), None),
@@ -1041,7 +1044,10 @@ mod tests {
             Value::String("k2".to_owned(), None),
             Value::String("v2".to_owned(), None),
         );
-        b.insert(Value::String("k1".to_owned(), None), Value::Bool(true, None));
+        b.insert(
+            Value::String("k1".to_owned(), None),
+            Value::Bool(true, None),
+        );
 
         let mut ah = DefaultHasher::new();
         a.hash(&mut ah);

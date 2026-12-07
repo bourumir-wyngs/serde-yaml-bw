@@ -575,7 +575,9 @@ fn test_leaf_enum() {
     #[derive(Deserialize, Debug, PartialEq)]
     #[allow(dead_code)]
     enum Simple {
-        A, B, C,
+        A,
+        B,
+        C,
     }
     // This YAML has identation misplaced to Struct becomes an empty map
     let yaml = indoc! {

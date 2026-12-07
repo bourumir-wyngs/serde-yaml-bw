@@ -9,7 +9,7 @@ use std::fmt::{self, Debug};
 use std::io::{self, Read};
 use std::mem::MaybeUninit;
 use std::panic::{self, AssertUnwindSafe};
-use std::ptr::{addr_of_mut, NonNull};
+use std::ptr::{NonNull, addr_of_mut};
 use std::slice;
 use unsafe_libyaml_norway as sys;
 
@@ -33,7 +33,9 @@ pub(crate) enum Event<'input> {
     StreamStart,
     StreamEnd,
     DocumentStart,
-    DocumentEnd { implicit: bool },
+    DocumentEnd {
+        implicit: bool,
+    },
     Alias(Anchor),
     Scalar(Scalar<'input>),
     SequenceStart(SequenceStart),

@@ -1,5 +1,5 @@
-use crate::error::{self, Error, ErrorImpl};
 use crate::Value;
+use crate::error::{self, Error, ErrorImpl};
 use std::collections::{HashMap, HashSet};
 
 impl Value {
@@ -107,9 +107,13 @@ impl Value {
                     }
                     Ok(())
                 }
-                Value::Tagged(tagged) => {
-                    resolve(&mut tagged.value, anchors, visiting, expansions, expansion_limit)
-                }
+                Value::Tagged(tagged) => resolve(
+                    &mut tagged.value,
+                    anchors,
+                    visiting,
+                    expansions,
+                    expansion_limit,
+                ),
                 _ => Ok(()),
             }
         }

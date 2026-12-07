@@ -1,5 +1,5 @@
-use serde_yaml_bw::{Mapping, Value};
 use serde_yaml_bw::mapping::Entry;
+use serde_yaml_bw::{Mapping, Value};
 
 #[test]
 fn test_entry_and_modify() {

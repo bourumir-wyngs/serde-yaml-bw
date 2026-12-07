@@ -1,4 +1,4 @@
-use serde_yaml_bw::value::tagged::{check_for_tag, MaybeTag};
+use serde_yaml_bw::value::tagged::{MaybeTag, check_for_tag};
 use std::fmt::{self, Display};
 
 #[test]
@@ -32,4 +32,3 @@ fn display_error_returns_error() {
     let out = check_for_tag(&FailsDisplay);
     assert!(matches!(out, MaybeTag::Error));
 }
-

@@ -32,8 +32,7 @@ mod borrowed_str_fails {
         D: serde::Deserializer<'de>,
     {
         use serde::Deserialize as _;
-        Regex::new(<&str>::deserialize(deserializer)?)
-            .map_err(serde::de::Error::custom)
+        Regex::new(<&str>::deserialize(deserializer)?).map_err(serde::de::Error::custom)
     }
 
     #[derive(Serialize, Deserialize, Debug)]
@@ -68,8 +67,8 @@ global:
 // 2) Owned String requested -> should SUCCEED
 // -----------------------------------------------------------------------------
 mod string_works {
-    use regex::Regex;
     use super::*;
+    use regex::Regex;
 
     #[derive(Serialize, Deserialize, Debug)]
     struct RegexConf {

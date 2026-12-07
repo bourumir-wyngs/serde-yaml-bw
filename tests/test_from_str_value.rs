@@ -1,5 +1,5 @@
 use indoc::indoc;
-use serde_yaml_bw::{from_str_value, Number, Value};
+use serde_yaml_bw::{Number, Value, from_str_value};
 
 #[test]
 fn test_from_str_value_resolves_alias() {

@@ -10,11 +10,11 @@ use crate::libyaml::emitter::{
 use crate::libyaml::tag::Tag;
 use crate::value::tagged::{self, MaybeTag};
 use crate::zmij_format;
-use base64::prelude::BASE64_STANDARD;
 use base64::Engine;
+use base64::prelude::BASE64_STANDARD;
+use serde::Deserialize;
 use serde::de::Visitor;
 use serde::ser::{self, Serializer as _};
-use serde::Deserialize;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::fmt::{self, Display};

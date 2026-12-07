@@ -1,5 +1,5 @@
 use serde::Deserialize;
-use serde_yaml_bw::{budget::Budget, Deserializer, DeserializerOptions};
+use serde_yaml_bw::{Deserializer, DeserializerOptions, budget::Budget};
 use std::io::Cursor;
 
 #[test]
@@ -12,11 +12,16 @@ fn test_scalar_budget_breach_bool() {
         }),
         ..DeserializerOptions::default()
     };
-    
+
     let err = bool::deserialize(Deserializer::from_reader_with_options(
         Cursor::new(input.as_bytes()),
         &options,
-    )).unwrap_err();
-    
-    assert!(err.to_string().contains("budget exceeded"), "Expected budget exceeded, got: {:?}", err);
+    ))
+    .unwrap_err();
+
+    assert!(
+        err.to_string().contains("budget exceeded"),
+        "Expected budget exceeded, got: {:?}",
+        err
+    );
 }
