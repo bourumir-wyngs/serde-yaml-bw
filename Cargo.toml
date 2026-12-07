@@ -1,8 +1,11 @@
 [package]
 name = "serde_yaml_bw"
 version = "2.5.12"
-# authors = ["David Tolnay <dtolnay@gmail.com>"] # Provided versions up to 0.9.34.
-authors = ["Bourumir Wyngs <bourumir.wyngs@gmail.com>"]
+authors = [
+    "David Tolnay <dtolnay@gmail.com>", # Provided versions up to 0.9.34.
+    "Bourumir Wyngs <bourumir.wyngs@gmail.com>" # later
+]
+
 categories = ["encoding", "parser-implementations"]
 description = "YAML support for Serde with an emphasis on panic-free parsing (including malformed YAML)."
 documentation = "https://docs.rs/serde_yaml_bw/latest/serde_yaml_bw/"
