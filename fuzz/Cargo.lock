@@ -196,7 +196,7 @@ dependencies = [
 
 [[package]]
 name = "serde_yaml_bw"
-version = "2.5.11"
+version = "2.5.12"
 dependencies = [
  "base64",
  "granit-parser",
