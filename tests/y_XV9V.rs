@@ -13,14 +13,9 @@ struct Doc {
 }
 
 #[test]
-#[ignore]
 fn yaml_xv9v_empty_lines_and_chomping() {
-    let y = r#"Folding: "Empty line
-as a line feed"
-Chomping: |
-  Clipped empty lines
-
-"#;
+    let y =
+        "Folding:\n  \"Empty line\n\n  as a line feed\"\nChomping: |\n  Clipped empty lines\n \n\n";
 
     let d: Doc = serde_yaml_bw::from_str(y).expect("failed to parse XV9V");
     assert_eq!(d.folding, "Empty line\nas a line feed");

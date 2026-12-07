@@ -42,7 +42,7 @@ fn test_large_reader_input() {
     let value: serde_yaml_bw::Value = serde_yaml_bw::from_reader(reader).unwrap();
 
     if let serde_yaml_bw::Value::Mapping(map) = value {
-        assert!(map.len() > 0);
+        assert!(!map.is_empty());
     } else {
         panic!("Expected mapping");
     }

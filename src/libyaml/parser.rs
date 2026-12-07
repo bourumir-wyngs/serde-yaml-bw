@@ -4,6 +4,7 @@ use crate::libyaml::cstr::{self, CStr};
 use crate::libyaml::error::{Error as LibyamlError, Mark};
 use crate::libyaml::tag::Tag;
 use crate::libyaml::util::Owned;
+use libyaml_rs as sys;
 use std::borrow::Cow;
 use std::fmt::{self, Debug};
 use std::io::{self, Read};
@@ -11,7 +12,6 @@ use std::mem::MaybeUninit;
 use std::panic::{self, AssertUnwindSafe};
 use std::ptr::{NonNull, addr_of_mut};
 use std::slice;
-use unsafe_libyaml_norway as sys;
 
 pub(crate) const MAX_ANCHOR_LEN: usize = 65_536; // Keep in sync with tests/test_error.rs
 
@@ -122,8 +122,7 @@ impl<'input> Parser<'input> {
                 let reader = match pinned.reader.as_mut() {
                     Some(reader) => reader,
                     None => {
-                        pinned.read_error = Some(error::new(ErrorImpl::Io(io::Error::new(
-                            io::ErrorKind::Other,
+                        pinned.read_error = Some(error::new(ErrorImpl::Io(io::Error::other(
                             "reader is not set",
                         ))));
                         *size_read = 0;
@@ -134,16 +133,14 @@ impl<'input> Parser<'input> {
                 match panic::catch_unwind(AssertUnwindSafe(|| reader.read(slice))) {
                     Ok(Ok(len)) => {
                         let total = pinned.total_input_bytes.saturating_add(len);
-                        if let Some(limit) = pinned.max_input_bytes {
-                            if total > limit {
-                                pinned.read_error = Some(error::new(ErrorImpl::BudgetExceeded(
-                                    BudgetBreach::ScalarBytes {
-                                        total_scalar_bytes: total,
-                                    },
-                                )));
-                                *size_read = 0;
-                                return 0;
-                            }
+                        if pinned.max_input_bytes.is_some_and(|limit| total > limit) {
+                            pinned.read_error = Some(error::new(ErrorImpl::BudgetExceeded(
+                                BudgetBreach::ScalarBytes {
+                                    total_scalar_bytes: total,
+                                },
+                            )));
+                            *size_read = 0;
+                            return 0;
                         }
                         pinned.total_input_bytes = total;
                         *size_read = len as u64;
@@ -397,12 +394,7 @@ mod tests {
         let yaml = ":";
         for _ in 0..100 {
             let mut parser = Parser::new(Cow::Borrowed(yaml.as_bytes())).unwrap();
-            loop {
-                match parser.next() {
-                    Ok(_) => continue,
-                    Err(_) => break,
-                }
-            }
+            while parser.next().is_ok() {}
         }
     }
 
@@ -410,7 +402,7 @@ mod tests {
 
     impl Read for FailingReader {
         fn read(&mut self, _buf: &mut [u8]) -> io::Result<usize> {
-            Err(io::Error::new(io::ErrorKind::Other, "fail"))
+            Err(io::Error::other("fail"))
         }
     }
 

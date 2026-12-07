@@ -1,11 +1,11 @@
 use crate::libyaml;
 use crate::libyaml::util::Owned;
+use libyaml_rs as sys;
 use std::ffi::{CString, c_void};
 use std::io;
 use std::mem::MaybeUninit;
 use std::ptr::{self, addr_of_mut};
 use std::slice;
-use unsafe_libyaml_norway as sys;
 
 #[derive(Debug)]
 pub(crate) enum Error {
@@ -289,10 +289,7 @@ where
         unsafe {
             match (*self.pin.ptr).write.take() {
                 Some(writer) => Ok(writer),
-                None => Err(Error::Io(io::Error::new(
-                    io::ErrorKind::Other,
-                    "emitter writer missing",
-                ))),
+                None => Err(Error::Io(io::Error::other("emitter writer missing"))),
             }
         }
     }
@@ -332,10 +329,7 @@ where
             }
         },
         None => {
-            ptr.write_error = Some(io::Error::new(
-                io::ErrorKind::Other,
-                "emitter writer missing",
-            ));
+            ptr.write_error = Some(io::Error::other("emitter writer missing"));
             0
         }
     }

@@ -52,3 +52,17 @@ chomping: |
     // Chomping (with '|') keeps exactly one trailing '\n'.
     assert_eq!(d.chomping, "Clipped empty lines\n");
 }
+
+#[test]
+fn yaml_5gbf_valid_empty_lines_and_chomping() {
+    // The first quoted scalar has a blank continuation line containing a tab.
+    let y = concat!(
+        "folding:\n  \"Empty line\n   \t\n  as a line feed\"\n",
+        "folding_multi: \"Three line feeds\n\n\n  and the end\"\n",
+        "chomping: |\n  Clipped empty lines\n \n\n",
+    );
+    let d: Doc = serde_yaml_bw::from_str(y).expect("failed to parse");
+    assert_eq!(d.folding, "Empty line\nas a line feed");
+    assert_eq!(d.folding_multi, "Three line feeds\n\nand the end");
+    assert_eq!(d.chomping, "Clipped empty lines\n");
+}

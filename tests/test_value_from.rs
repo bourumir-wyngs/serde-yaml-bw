@@ -16,8 +16,8 @@ fn test_value_from_iter_integers() {
 
 #[test]
 fn test_value_from_iter_strings() {
-    let items = vec!["a", "b", "c"];
-    let value = Value::from_iter(items.iter().cloned());
+    let items = ["a", "b", "c"];
+    let value = Value::from_iter(items);
     let mut expected = Sequence::new();
     expected.elements = vec![
         Value::String("a".into(), None),

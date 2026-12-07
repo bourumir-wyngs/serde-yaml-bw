@@ -803,7 +803,7 @@ fn test_reader_error_before_first_buffered_event_is_not_eof() {
 
     impl Read for FailingReader {
         fn read(&mut self, _buf: &mut [u8]) -> io::Result<usize> {
-            Err(io::Error::new(io::ErrorKind::Other, "boom"))
+            Err(io::Error::other("boom"))
         }
     }
 

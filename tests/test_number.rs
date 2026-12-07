@@ -28,9 +28,17 @@ fn test_value_number_cross_type_ordering_equality() {
 #[test]
 fn test_value_number_ordering_int_float() {
     // Ensure mixed int/float comparisons obey numeric order.
-    assert!(Value::from(1u64) < Value::from(2.0f64));
-    assert!(Value::from(-2i64) < Value::from(-1.5f64));
-    assert!(Value::from(10u64) > Value::from(9.999f64));
+    let one = Value::from(1u64);
+    let two = Value::from(2.0f64);
+    assert!(one < two);
+
+    let neg_two = Value::from(-2i64);
+    let neg_one_and_a_half = Value::from(-1.5f64);
+    assert!(neg_two < neg_one_and_a_half);
+
+    let ten = Value::from(10u64);
+    let just_under_ten = Value::from(9.999f64);
+    assert!(ten > just_under_ten);
 }
 
 #[test]

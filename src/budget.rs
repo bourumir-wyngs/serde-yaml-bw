@@ -1,4 +1,4 @@
-//! Streaming YAML budget checker using saphyr-parser (YAML 1.2).
+//! Streaming YAML budget checker using granit-parser (YAML 1.2).
 //!
 //! This inspects the parser's event stream and enforces simple budgets to
 //! avoid pathological inputs
@@ -350,14 +350,12 @@ where
                     }));
                 }
 
-                if let Some(anchor) = anchor {
-                    if self.scope.anchors.insert(anchor) {
-                        self.report.anchors = self.scope.anchors.len();
-                        if self.scope.anchors.len() > self.budget.max_anchors {
-                            return Err(self.breach(BudgetBreach::Anchors {
-                                anchors: self.scope.anchors.len(),
-                            }));
-                        }
+                if anchor.is_some_and(|anchor| self.scope.anchors.insert(anchor)) {
+                    self.report.anchors = self.scope.anchors.len();
+                    if self.report.anchors > self.budget.max_anchors {
+                        return Err(self.breach(BudgetBreach::Anchors {
+                            anchors: self.report.anchors,
+                        }));
                     }
                 }
             }
@@ -381,14 +379,12 @@ where
                     }));
                 }
 
-                if let Some(anchor) = anchor {
-                    if self.scope.anchors.insert(anchor) {
-                        self.report.anchors = self.scope.anchors.len();
-                        if self.scope.anchors.len() > self.budget.max_anchors {
-                            return Err(self.breach(BudgetBreach::Anchors {
-                                anchors: self.scope.anchors.len(),
-                            }));
-                        }
+                if anchor.is_some_and(|anchor| self.scope.anchors.insert(anchor)) {
+                    self.report.anchors = self.scope.anchors.len();
+                    if self.report.anchors > self.budget.max_anchors {
+                        return Err(self.breach(BudgetBreach::Anchors {
+                            anchors: self.report.anchors,
+                        }));
                     }
                 }
             }
@@ -406,15 +402,17 @@ where
     }
 
     pub(crate) fn finish(mut self) -> Result<BudgetReport, BudgetBreach> {
-        if self.report.breached.is_none() && self.report.documents > 0 && self.depth == 0 {
-            if self.scope.aliases > 0
-                || self.scope.nodes > 0
-                || self.scope.total_scalar_bytes > 0
-                || !self.scope.anchors.is_empty()
-                || self.scope.max_depth > 0
-            {
-                self.finish_document()?;
-            }
+        let has_content = self.scope.aliases > 0
+            || self.scope.nodes > 0
+            || self.scope.total_scalar_bytes > 0
+            || !self.scope.anchors.is_empty()
+            || self.scope.max_depth > 0;
+        if self.report.breached.is_none()
+            && self.report.documents > 0
+            && self.depth == 0
+            && has_content
+        {
+            self.finish_document()?;
         }
         Ok(self.report)
     }
@@ -435,7 +433,7 @@ where
 /// - This is **streaming** and does not allocate a DOM.
 /// - Depth counts nested `SequenceStart` and `MappingStart`.
 pub fn check_yaml_budget(input: &str, budget: &Budget) -> Result<BudgetReport, ScanError> {
-    let mut parser = Parser::new_from_str_with_options(
+    let parser = Parser::new_from_str_with_options(
         input,
         saphyr_parser::options! {
             emit_comments: false,
@@ -444,7 +442,7 @@ pub fn check_yaml_budget(input: &str, budget: &Budget) -> Result<BudgetReport, S
     let mut tracker = BudgetTracker::<usize>::new(budget);
 
     // Iterate the event stream; this avoids implementing EventReceiver.
-    while let Some(item) = parser.next() {
+    for item in parser {
         let (ev, _span) = match item {
             Ok(item) => item,
             Err(err) => {
@@ -520,7 +518,7 @@ mod tests {
         let r = check_yaml_budget(y, &b).unwrap();
         assert!(r.breached.is_none());
         assert_eq!(r.documents, 1);
-        assert_eq!(r.nodes > 0, true);
+        assert!(r.nodes > 0);
     }
 
     #[test]
@@ -543,8 +541,10 @@ d: *A
 e: *A
 "#;
 
-        let mut b = Budget::default();
-        b.max_aliases = 3; // set a tiny limit for the test
+        let b = Budget {
+            max_aliases: 3, // set a tiny limit for the test
+            ..Budget::default()
+        };
 
         let rep = check_yaml_budget(y, &b).unwrap();
         assert!(matches!(rep.breached, Some(BudgetBreach::Aliases { .. })));
@@ -562,8 +562,10 @@ e: *A
             y.push(']');
         }
 
-        let mut b = Budget::default();
-        b.max_depth = 150;
+        let b = Budget {
+            max_depth: 150,
+            ..Budget::default()
+        };
 
         let rep = check_yaml_budget(&y, &b).unwrap();
         assert!(matches!(rep.breached, Some(BudgetBreach::Depth { .. })));
@@ -573,8 +575,10 @@ e: *A
     fn anchors_limit_trips() {
         // Three distinct anchors defined on scalar nodes
         let y = "a: &A 1\nb: &B 2\nc: &C 3\n";
-        let mut b = Budget::default();
-        b.max_anchors = 2;
+        let b = Budget {
+            max_anchors: 2,
+            ..Budget::default()
+        };
         let rep = check_yaml_budget(y, &b).unwrap();
         assert!(matches!(
             rep.breached,
@@ -601,8 +605,10 @@ e: *A
     #[test]
     fn non_document_limits_apply_globally_across_documents() {
         let yaml = "---\na: 1\nb: 2\n...\n---\nc: 3\nd: 4\n";
-        let mut budget = Budget::default();
-        budget.max_nodes = 8;
+        let budget = Budget {
+            max_nodes: 8,
+            ..Budget::default()
+        };
 
         let report = check_yaml_budget(yaml, &budget).unwrap();
         assert!(matches!(
@@ -616,8 +622,10 @@ e: *A
     #[test]
     fn document_count_remains_stream_wide() {
         let yaml = "---\na: 1\n---\nb: 2\n";
-        let mut budget = Budget::default();
-        budget.max_documents = 1;
+        let budget = Budget {
+            max_documents: 1,
+            ..Budget::default()
+        };
 
         let report = check_yaml_budget(yaml, &budget).unwrap();
         assert!(matches!(

@@ -17,15 +17,14 @@ fn yaml_mus6_invalid_yaml_1_1_with_trailing() {
     assert!(r.is_err(), "MUS6 case1 should fail to parse");
 }
 
-// Case 2: two %YAML 1.2 directives in one stream → suite marks fail:true
+// Case 2: a directive after a document requires an explicit document end (`...`).
 #[test]
-#[ignore]
 fn yaml_mus6_two_yaml_1_2_directives_should_fail() {
     let y = "%YAML 1.2\n---\n%YAML 1.2\n---\n";
     let r: Result<Vec<serde::de::IgnoredAny>, _> = serde_yaml_bw::from_multiple(y);
     assert!(
         r.is_err(),
-        "MUS6 case2 should fail to parse due to repeated directives"
+        "MUS6 case2 should fail to parse because the first document has no explicit end"
     );
 }
 

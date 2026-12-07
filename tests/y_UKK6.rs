@@ -39,3 +39,9 @@ fn y_ukk6_syntax_character_edge_cases() {
     let v3: J = serde_yaml_bw::from_str(yaml3).expect("UKK6 part 3 should parse");
     assert!(v3.is_null(), "expected null for '!' but got: {:?}", v3);
 }
+
+#[test]
+fn y_ukk6_colon_as_key() {
+    let entries: BTreeMap<String, Option<String>> = serde_yaml_bw::from_str("::\n").unwrap();
+    assert_eq!(entries, BTreeMap::from([(":".to_owned(), None)]));
+}

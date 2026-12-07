@@ -1,67 +1,53 @@
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::collections::HashMap;
 
-#[derive(Debug, Serialize, Deserialize)]
-struct Node {
-    x: String,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct Doc {
-    a: String,
-    b: String,
-    c: String,
-    e: Vec<Node>,
-    block: String,
-
-    // key is the mapping is None to None
-    // value: is sequence with one element, the scalar "seq2".
-    thing: HashMap<Option<usize>, Vec<String>>,
-}
-
 #[test]
-#[ignore]
-fn xw4d() -> anyhow::Result<()> {
-    let yaml = r#"
-a: "double
-  quotes" # lala
+fn xw4d_various_trailing_comments() {
+    #[derive(Debug, Deserialize, PartialEq, Eq, Hash)]
+    struct Node {
+        x: String,
+    }
 
+    #[derive(Debug, Deserialize, PartialEq, Eq, Hash)]
+    #[serde(untagged)]
+    enum Entry {
+        Text(String),
+        Strings(Vec<String>),
+        Nodes(Vec<Node>),
+    }
+
+    let yaml = r#"a: "double
+  quotes" # lala
 b: plain
  value  # lala
-
 c  : #lala
   d
-
-thing:
-  : # lala
-    - #lala
-      seq2
-
-e: &node # lala
-  - x: y
-
+? # lala
+ - seq1
+: # lala
+ - #lala
+  seq2
+e:
+ &node # lala
+ - x: y
 block: > # lala
   abcde
 "#;
 
-    let doc: Doc = serde_yaml_bw::from_str(&yaml)?;
-
-    // Assert parsed values
-    assert_eq!(doc.a, "double quotes");
-    assert_eq!(doc.b, "plain value");
-    assert_eq!(doc.c, "d");
-
-    // Folded block scalars with ">" should end with a trailing newline
-    assert_eq!(doc.block, "abcde\n");
-
-    // Sequence of one Node with x == "y"
-    assert_eq!(doc.e.len(), 1);
-    assert_eq!(doc.e[0].x, "y");
-
-    // Mapping with a single key: None -> ["seq2"]
-    assert_eq!(doc.thing.len(), 1);
-    assert!(doc.thing.contains_key(&None));
-    assert_eq!(doc.thing.get(&None), Some(&vec!["seq2".to_string()]));
-
-    Ok(())
+    let parsed: HashMap<Entry, Entry> = serde_yaml_bw::from_str(yaml).unwrap();
+    let text = |s: &str| Entry::Text(s.to_owned());
+    assert_eq!(
+        parsed,
+        HashMap::from([
+            (text("a"), text("double quotes")),
+            (text("b"), text("plain value")),
+            (text("c"), text("d")),
+            (
+                Entry::Strings(vec!["seq1".into()]),
+                Entry::Strings(vec!["seq2".into()]),
+            ),
+            (text("e"), Entry::Nodes(vec![Node { x: "y".into() }])),
+            (text("block"), text("abcde\n")),
+        ])
+    );
 }

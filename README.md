@@ -341,7 +341,7 @@ After we intensified fuzz testing, we found that certain long sequences can caus
 [`Budget`](https://docs.rs/serde_yaml_bw/latest/serde_yaml_bw/budget/struct.Budget.html), available as
 part of [`DeserializerOptions`](https://docs.rs/serde_yaml_bw/latest/serde_yaml_bw/struct.DeserializerOptions.html).
 
-The budget check uses a separate [saphyr-parser](https://crates.io/crates/saphyr-parser),  which operates without constructing a syntax tree and terminates immediately once any resource limit is exceeded.
+The budget check reads events from [granit-parser](https://crates.io/crates/granit-parser) and stops as soon as a resource limit is exceeded, without constructing a syntax tree.
 
 This does **not** double the processing time and appears to be a safe approach: actually  building a full data structure only to hit budget limits later still causes a resource spike and takes longer. Differently, our lightweight checker handles such input more elegantly, just counting various events. That said, the parser front-end does introduce some overhead, though this typically becomes noticeable only when your YAML files reach multiple megabytes in size (25 Mb - 600 ms on my workstation).
 

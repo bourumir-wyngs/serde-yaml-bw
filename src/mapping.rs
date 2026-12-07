@@ -481,14 +481,11 @@ impl Hasher for StableMixHasher {
     }
 
     fn write(&mut self, bytes: &[u8]) {
-        let mut chunks = bytes.chunks_exact(8);
-        for chunk in &mut chunks {
-            let mut buf = [0_u8; 8];
-            buf.copy_from_slice(chunk);
-            self.mix_word(u64::from_le_bytes(buf));
+        let (chunks, rem) = bytes.as_chunks::<8>();
+        for &chunk in chunks {
+            self.mix_word(u64::from_le_bytes(chunk));
         }
 
-        let rem = chunks.remainder();
         if !rem.is_empty() {
             let mut buf = [0_u8; 8];
             for (i, byte) in rem.iter().enumerate() {
